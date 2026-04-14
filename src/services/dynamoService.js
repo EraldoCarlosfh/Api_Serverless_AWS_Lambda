@@ -27,8 +27,8 @@ const queryByDate = async (pk, start, end) => {
     KeyConditionExpression: "PK = :pk AND SK BETWEEN :start AND :end",
     ExpressionAttributeValues: {
       ":pk": pk,
-      ":start": `ORDER#${start}`,
-      ":end": `ORDER#${end}`
+      ":start": `ORDER#${start}T00:00:00.000Z`,
+      ":end": `ORDER#${end}T23:59:59.999Z`
     }
   }).promise();
 

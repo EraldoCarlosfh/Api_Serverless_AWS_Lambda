@@ -22,13 +22,6 @@ provider:
             - arn:aws:dynamodb:${self:provider.region}:${aws:accountId}:table/OrdersTable
 
 functions:
-  hello:
-    handler: handler.hello
-    events:
-      - http:
-          path: hello
-          method: get
-
   createOrder:
     handler: src/handlers/createOrder.handler
     events:
