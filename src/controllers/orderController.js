@@ -1,6 +1,12 @@
 const orderService = require("../services/orderService");
 const { jsonResponse } = require("../utils/response");
-const { validateCreateOrder } = require("../utils/validation");
+const { 
+  validateCreateOrder, 
+  validateGetAllOrders, 
+  validateGetOrderById, 
+  validateDeleteOrder, 
+  validateUpdateOrder  
+} = require("../utils/validation");
 const { authenticate } = require("../middlewares/authMiddleware");
 
 const createOrder = async (event) => {
