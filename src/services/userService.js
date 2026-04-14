@@ -7,7 +7,7 @@ const createUser = async ({ name, email, document, phone, password, dateOfBirth 
   const normalizedDocument = document.replace(/\D/g, "");
   const normalizedPhone = phone.replace(/\D/g, "");
 
-  const existingUser = await userRepository.findByEmail(normalizedEmail);
+  const existingUser = await userRepository.findUserByEmail(normalizedEmail);
 
   if (existingUser) {
     const error = new Error("Email já cadastrado.");
