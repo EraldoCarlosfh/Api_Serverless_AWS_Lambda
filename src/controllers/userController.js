@@ -1,7 +1,7 @@
 const userService = require("../services/userService");
 const { jsonResponse } = require("../utils/response");
 
-const create = async (event) => {
+const createUser = async (event) => {
   try {
     const body = JSON.parse(event.body || "{}");
 
@@ -38,6 +38,12 @@ const create = async (event) => {
   } catch (error) {
     console.error("Erro ao criar usuário:", error);
 
+    if (error.statusCode) {
+      return jsonResponse(error.statusCode, {
+        error: error.message
+      });
+    }
+
     return jsonResponse(500, {
       error: "Erro interno ao criar usuário."
     });
@@ -45,5 +51,5 @@ const create = async (event) => {
 };
 
 module.exports = {
-  create
+  createUser
 };
