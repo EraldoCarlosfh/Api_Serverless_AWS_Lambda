@@ -3,7 +3,7 @@ const { comparePassword } = require("./passwordService");
 const { generateToken } = require("./tokenService");
 
 const login = async ({ email, password }) => {
-  const user = await userRepository.findByEmail(email);
+  const user = await userRepository.findUserByEmail(email);
 
   if (!user) {
     const error = new Error("Email ou senha inválidos.");
