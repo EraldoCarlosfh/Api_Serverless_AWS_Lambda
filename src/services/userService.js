@@ -34,7 +34,7 @@ const createUser = async ({ name, email, document, phone, password, dateOfBirth 
     GSI1SK: "PROFILE"
   };
 
-  await userRepository.save(user);
+  await userRepository.saveUser(user);
 
   return {
     userId,
