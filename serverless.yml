@@ -1,0 +1,44 @@
+service: orders-api
+
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: dev
+
+  environment:
+    TABLE_NAME: OrdersTable
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Query
+          Resource:
+            - arn:aws:dynamodb:${self:provider.region}:${aws:accountId}:table/OrdersTable
+
+functions:
+  hello:
+    handler: handler.hello
+    events:
+      - http:
+          path: hello
+          method: get
+
+  createOrder:
+    handler: src/handlers/createOrder.handler
+    events:
+      - http:
+          path: orders
+          method: post
+
+  getOrders:
+    handler: src/handlers/getOrders.handler
+    events:
+      - http:
+          path: orders
+          method: get
