@@ -3,13 +3,20 @@ const userRepository = require("../repositories/userRepository");
 const { hashPassword } = require("./passwordService");
 
 const createUser = async ({ name, email, document, phone, password, dateOfBirth }) => {
-  const userId = uuid();
-  const createdAt = new Date().toISOString();
-
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedDocument = document.replace(/\D/g, "");
   const normalizedPhone = phone.replace(/\D/g, "");
 
+  const existingUser = await userRepository.findByEmail(normalizedEmail);
+
+  if (existingUser) {
+    const error = new Error("Email já cadastrado.");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const userId = uuid();
+  const createdAt = new Date().toISOString();
   const passwordHash = await hashPassword(password);
 
   const user = {
