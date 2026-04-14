@@ -10,6 +10,7 @@ provider:
 
   environment:
     TABLE_NAME: OrdersTable
+    JWT_SECRET: chave-super-secreta
 
   iam:
     role:
@@ -29,7 +30,14 @@ functions:
       - http:
           path: users
           method: post
-          
+
+  login:
+    handler: src/handlers/login.handler
+    events:
+      - http:
+          path: auth/login
+          method: post
+
   createOrder:
     handler: src/handlers/createOrder.handler
     events:
