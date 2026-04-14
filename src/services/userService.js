@@ -1,5 +1,6 @@
 const { v4: uuid } = require("uuid");
 const userRepository = require("../repositories/userRepository");
+const { hashPassword } = require("./passwordService");
 
 const createUser = async ({ name, email, document, phone, password, dateOfBirth }) => {
   const userId = uuid();
@@ -9,6 +10,8 @@ const createUser = async ({ name, email, document, phone, password, dateOfBirth 
   const normalizedDocument = document.replace(/\D/g, "");
   const normalizedPhone = phone.replace(/\D/g, "");
 
+  const passwordHash = await hashPassword(password);
+
   const user = {
     PK: `USER#${userId}`,
     SK: "PROFILE",
@@ -17,14 +20,14 @@ const createUser = async ({ name, email, document, phone, password, dateOfBirth 
     email: normalizedEmail,
     document: normalizedDocument,
     phone: normalizedPhone,
-    password,
+    passwordHash,
     dateOfBirth,
     createdAt,
     GSI1PK: `EMAIL#${normalizedEmail}`,
     GSI1SK: "PROFILE"
   };
 
-  await userRepository.saveUser(user);
+  await userRepository.save(user);
 
   return {
     userId,

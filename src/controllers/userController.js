@@ -1,7 +1,7 @@
 const userService = require("../services/userService");
 const { jsonResponse } = require("../utils/response");
 
-const createUser = async (event) => {
+const create = async (event) => {
   try {
     const body = JSON.parse(event.body || "{}");
 
@@ -10,6 +10,18 @@ const createUser = async (event) => {
     if (!name || !email || !document || !phone || !password || !dateOfBirth) {
       return jsonResponse(400, {
         error: "name, email, document, phone, password e dateOfBirth são obrigatórios."
+      });
+    }
+
+    if (typeof email !== "string" || !email.includes("@")) {
+      return jsonResponse(400, {
+        error: "email inválido."
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 6) {
+      return jsonResponse(400, {
+        error: "password deve ter pelo menos 6 caracteres."
       });
     }
 
@@ -33,5 +45,5 @@ const createUser = async (event) => {
 };
 
 module.exports = {
-  createUser
+  create
 };
