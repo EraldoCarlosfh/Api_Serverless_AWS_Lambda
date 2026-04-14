@@ -33,7 +33,7 @@ const findById = async ({ userId, orderId }) => {
   return result.Item || null;
 };
 
-const update = async ({ userId, orderId, total, status }) => {
+const updateOrder = async ({ userId, orderId, total, status }) => {
   const updatedAt = new Date().toISOString();
 
   const expressionNames = {
@@ -74,7 +74,7 @@ const update = async ({ userId, orderId, total, status }) => {
   return result.Attributes;
 };
 
-const remove = async ({ userId, orderId }) => {
+const deleteOrder = async ({ userId, orderId }) => {
   await dynamo.delete({
     TableName: TABLE_NAME,
     Key: {
@@ -89,6 +89,6 @@ module.exports = {
   saveOrder,
   findByUserId,
   findById,
-  update,
-  remove
+  updateOrder,
+  deleteOrder
 };

@@ -41,7 +41,7 @@ const getAllOrdersByUser = async (event) => {
       return jsonResponse(400, { errors });
     }
 
-    const orders = await orderService.getOrdersByUser(userId);
+    const orders = await orderService.getAllOrdersByUser(userId);
 
     return jsonResponse(200, orders);
   } catch (error) {

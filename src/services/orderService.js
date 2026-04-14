@@ -31,7 +31,7 @@ const createOrder = async ({ userId, total }) => {
 };
 
 const getAllOrdersByUser = async (userId) => {
-  return orderRepository.findByUserId(userId);
+  return orderRepository.findAllOrdersByUserId(userId);
 };
 
 const getOrderById = async ({ userId, orderId }) => {
