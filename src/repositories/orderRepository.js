@@ -1,7 +1,7 @@
 const { dynamo } = require("../infra/dynamoClient");
 const { TABLE_NAME } = require("../config/env");
 
-const save = async (item) => {
+const saveOrder = async (item) => {
   await dynamo.put({
     TableName: TABLE_NAME,
     Item: item
@@ -9,20 +9,86 @@ const save = async (item) => {
 };
 
 const findByUserId = async (userId) => {
-  const pk = `USER#${userId}`;
-
   const result = await dynamo.query({
     TableName: TABLE_NAME,
-    KeyConditionExpression: "PK = :pk",
+    KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
     ExpressionAttributeValues: {
-      ":pk": pk
+      ":pk": `USER#${userId}`,
+      ":sk": "ORDER#"
     }
   }).promise();
 
   return result.Items || [];
 };
 
+const findById = async ({ userId, orderId }) => {
+  const result = await dynamo.get({
+    TableName: TABLE_NAME,
+    Key: {
+      PK: `USER#${userId}`,
+      SK: `ORDER#${orderId}`
+    }
+  }).promise();
+
+  return result.Item || null;
+};
+
+const update = async ({ userId, orderId, total, status }) => {
+  const updatedAt = new Date().toISOString();
+
+  const expressionNames = {
+    "#updatedAt": "updatedAt"
+  };
+
+  const expressionValues = {
+    ":updatedAt": updatedAt
+  };
+
+  let updateExpression = "SET #updatedAt = :updatedAt";
+
+  if (total !== undefined) {
+    expressionNames["#total"] = "total";
+    expressionValues[":total"] = Number(total);
+    updateExpression += ", #total = :total";
+  }
+
+  if (status !== undefined) {
+    expressionNames["#status"] = "status";
+    expressionValues[":status"] = status;
+    updateExpression += ", #status = :status";
+  }
+
+  const result = await dynamo.update({
+    TableName: TABLE_NAME,
+    Key: {
+      PK: `USER#${userId}`,
+      SK: `ORDER#${orderId}`
+    },
+    UpdateExpression: updateExpression,
+    ExpressionAttributeNames: expressionNames,
+    ExpressionAttributeValues: expressionValues,
+    ConditionExpression: "attribute_exists(PK) AND attribute_exists(SK)",
+    ReturnValues: "ALL_NEW"
+  }).promise();
+
+  return result.Attributes;
+};
+
+const remove = async ({ userId, orderId }) => {
+  await dynamo.delete({
+    TableName: TABLE_NAME,
+    Key: {
+      PK: `USER#${userId}`,
+      SK: `ORDER#${orderId}`
+    },
+    ConditionExpression: "attribute_exists(PK) AND attribute_exists(SK)"
+  }).promise();
+};
+
 module.exports = {
-  save,
-  findByUserId
+  saveOrder,
+  findByUserId,
+  findById,
+  update,
+  remove
 };

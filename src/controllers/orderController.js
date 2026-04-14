@@ -6,8 +6,9 @@ const { authenticate } = require("../middlewares/authMiddleware");
 const createOrder = async (event) => {
   try {
     const auth = authenticate(event);
-
+    const userId = auth.userId;
     const body = JSON.parse(event.body || "{}");
+
     const errors = validateCreateOrder(body);
 
     if (errors.length > 0) {
@@ -15,7 +16,7 @@ const createOrder = async (event) => {
     }
 
     const order = await orderService.createOrder({
-      userId: auth.userId,
+      userId,
       total: body.total
     });
 
@@ -23,8 +24,8 @@ const createOrder = async (event) => {
   } catch (error) {
     console.error("Erro ao criar pedido:", error);
 
-    return jsonResponse(500, {
-      error: "Erro interno ao criar pedido."
+    return jsonResponse(error.statusCode || 500, {
+      error: error.message || "Erro interno ao criar pedido."
     });
   }
 };
@@ -32,13 +33,12 @@ const createOrder = async (event) => {
 const getAllOrdersByUser = async (event) => {
   try {
     const auth = authenticate(event);
-
     const userId = auth.userId;
 
-    if (!userId) {
-      return jsonResponse(400, {
-        error: "userId é obrigatório."
-      });
+    const errors = validateGetAllOrders(userId);
+
+    if (errors.length > 0) {
+      return jsonResponse(400, { errors });
     }
 
     const orders = await orderService.getOrdersByUser(userId);
@@ -53,7 +53,96 @@ const getAllOrdersByUser = async (event) => {
   }
 };
 
+const getOrderById = async (event) => {
+  try {
+    const auth = authenticate(event);
+    const orderId = event.pathParameters?.orderId;
+    const userId = auth.userId;
+
+    const errors = validateGetOrderById(userId, orderId);
+
+    if (errors.length > 0) {
+      return jsonResponse(400, { errors });
+    }
+
+    const order = await orderService.getOrderById({
+      userId,
+      orderId
+    });
+
+    return jsonResponse(200, order);
+  } catch (error) {
+    console.error("Erro ao buscar pedido por id:", error);
+
+    return jsonResponse(error.statusCode || 500, {
+      error: error.message || "Erro interno ao buscar pedido."
+    });
+  }
+};
+
+const updateOrder = async (event) => {
+  try {
+    const auth = authenticate(event);
+    const userId = auth.userId;
+    const orderId = event.pathParameters?.orderId;
+    const body = JSON.parse(event.body || "{}");
+
+    const errors = validateUpdateOrder(orderId, body.total, body.status);
+
+    if (errors.length > 0) {
+      return jsonResponse(400, { errors });
+    }
+
+    const updatedOrder = await orderService.updateOrder({
+      userId,
+      orderId,
+      total: body.total,
+      status: body.status
+    });
+
+    return jsonResponse(200, updatedOrder);
+  } catch (error) {
+    console.error("Erro ao atualizar pedido:", error);
+
+    return jsonResponse(error.statusCode || 500, {
+      error: error.message || "Erro interno ao atualizar pedido."
+    });
+  }
+};
+
+const deleteOrder = async (event) => {
+  try {
+    const auth = authenticate(event);
+    const userId = auth.userId;
+    const orderId = event.pathParameters?.orderId;
+
+    const errors = validateDeleteOrder(orderId);
+
+    if (errors.length > 0) {
+      return jsonResponse(400, { errors });
+    }
+
+    await orderService.deleteOrder({
+      userId,
+      orderId
+    });
+
+    return jsonResponse(200, {
+      message: "Pedido removido com sucesso."
+    });
+  } catch (error) {
+    console.error("Erro ao remover pedido:", error);
+
+    return jsonResponse(error.statusCode || 500, {
+      error: error.message || "Erro interno ao remover pedido."
+    });
+  }
+};
+
 module.exports = {
   createOrder,
-  getAllOrdersByUser
+  getAllOrdersByUser,
+  getOrderById,
+  updateOrder,
+  deleteOrder
 };
