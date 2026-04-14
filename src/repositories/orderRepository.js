@@ -8,7 +8,7 @@ const saveOrder = async (item) => {
   }).promise();
 };
 
-const findByUserId = async (userId) => {
+const findAllOrdersByUserId = async (userId) => {
   const result = await dynamo.query({
     TableName: TABLE_NAME,
     KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
@@ -87,7 +87,7 @@ const deleteOrder = async ({ userId, orderId }) => {
 
 module.exports = {
   saveOrder,
-  findByUserId,
+  findAllOrdersByUserId,
   findById,
   updateOrder,
   deleteOrder
