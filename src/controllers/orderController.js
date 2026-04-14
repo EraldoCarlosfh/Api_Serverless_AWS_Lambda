@@ -1,9 +1,12 @@
 const orderService = require("../services/orderService");
 const { jsonResponse } = require("../utils/response");
 const { validateCreateOrder } = require("../utils/validation");
+const { authenticate } = require("../middlewares/authMiddleware");
 
 const createOrder = async (event) => {
   try {
+    const auth = authenticate(event);
+
     const body = JSON.parse(event.body || "{}");
     const errors = validateCreateOrder(body);
 
@@ -11,9 +14,12 @@ const createOrder = async (event) => {
       return jsonResponse(400, { errors });
     }
 
-    const result = await orderService.createOrder(body);
+    const order = await orderService.createOrder({
+      userId: auth.userId,
+      total: body.total
+    });
 
-    return jsonResponse(201, result);
+    return jsonResponse(201, order);
   } catch (error) {
     console.error("Erro ao criar pedido:", error);
 
@@ -25,7 +31,9 @@ const createOrder = async (event) => {
 
 const getAllOrdersByUser = async (event) => {
   try {
-    const userId = event.queryStringParameters?.userId;
+    const auth = authenticate(event);
+
+    const userId = auth.userId;
 
     if (!userId) {
       return jsonResponse(400, {
