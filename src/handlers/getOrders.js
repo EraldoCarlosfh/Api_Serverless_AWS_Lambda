@@ -1,8 +1,8 @@
-const { queryItems } = require("../services/dynamoService");
+const { queryItems, queryByDate } = require("../services/dynamoService");
 
 exports.handler = async (event) => {
   try {
-    const userId = event.queryStringParameters?.userId;
+    const { userId, startDate, endDate } = event.queryStringParameters || {};
 
     if (!userId) {
       return {
@@ -13,7 +13,13 @@ exports.handler = async (event) => {
 
     const pk = `USER#${userId}`;
 
-    const orders = await queryItems(pk);
+    let orders;
+
+    if (startDate && endDate) {
+      orders = await queryByDate(pk, startDate, endDate);
+    } else {
+      orders = await queryItems(pk);
+    }
 
     return {
       statusCode: 200,

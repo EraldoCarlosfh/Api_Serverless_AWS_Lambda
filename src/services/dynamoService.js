@@ -21,7 +21,22 @@ const queryItems = async (pk) => {
   return result.Items;
 };
 
+const queryByDate = async (pk, start, end) => {
+  const result = await dynamo.query({
+    TableName: process.env.TABLE_NAME,
+    KeyConditionExpression: "PK = :pk AND SK BETWEEN :start AND :end",
+    ExpressionAttributeValues: {
+      ":pk": pk,
+      ":start": `ORDER#${start}`,
+      ":end": `ORDER#${end}`
+    }
+  }).promise();
+
+  return result.Items;
+};
+
 module.exports = {
   putItem,
-  queryItems
+  queryItems,
+  queryByDate
 };

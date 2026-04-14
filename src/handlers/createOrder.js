@@ -4,14 +4,14 @@ const { v4: uuid } = require("uuid");
 exports.handler = async (event) => {
   try {
     const body = JSON.parse(event.body);
-
+    const now = new Date().toISOString();
     const orderId = uuid();
 
     const item = {
       PK: `USER#${body.userId}`,
       SK: `ORDER#${orderId}`,
       total: body.total,
-      createdAt: new Date().toISOString()
+      createdAt: now
     };
 
     await putItem(item);
