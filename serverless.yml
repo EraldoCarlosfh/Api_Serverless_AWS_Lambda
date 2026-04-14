@@ -20,8 +20,16 @@ provider:
             - dynamodb:Query
           Resource:
             - arn:aws:dynamodb:${self:provider.region}:${aws:accountId}:table/OrdersTable
+            - arn:aws:dynamodb:${self:provider.region}:${aws:accountId}:table/OrdersTable/index/*
 
 functions:
+  createUser:
+    handler: src/handlers/createUser.handler
+    events:
+      - http:
+          path: users
+          method: post
+          
   createOrder:
     handler: src/handlers/createOrder.handler
     events:
